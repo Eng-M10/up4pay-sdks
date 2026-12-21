@@ -1,0 +1,8 @@
+requests<3,>=2.32
+cryptography>=44
+
+[mysql]
+pymysql<2,>=1.1
+
+[postgres]
+psycopg[binary]<4,>=3.2

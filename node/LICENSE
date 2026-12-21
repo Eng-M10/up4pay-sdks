@@ -1,0 +1,34 @@
+Licença proprietária dos SDKs Up4Pay
+
+Copyright © 2026 Up4Pay. Todos os direitos reservados.
+
+1. Integração gratuita
+
+A Up4Pay concede a quem utiliza este SDK uma licença gratuita, não exclusiva
+e mundial para instalar, copiar, executar, testar e adaptar o SDK com a
+finalidade de integrar os serviços da Up4Pay em aplicações próprias ou de
+clientes. A licença abrange aplicações comerciais, incluindo serviços
+alojados, e permite cobrar pelo desenvolvimento, manutenção e uso dessas
+aplicações.
+
+A gratuitidade aplica-se ao SDK. Os serviços e as transacções da Up4Pay
+continuam sujeitos aos termos e às tarifas aplicáveis.
+
+2. Entrega de aplicações
+
+Pode fornecer o SDK, original ou adaptado, como parte da aplicação integrada,
+incluindo o código-fonte quando necessário para a sua instalação ou manutenção.
+Conserve este ficheiro e os avisos de autoria em todas as cópias. Identifique
+as alterações que fizer. Cada destinatário pode utilizar o SDK ao abrigo
+desta mesma licença.
+
+3. Direitos reservados
+
+A Up4Pay conserva os direitos sobre o SDK original. Sem autorização prévia
+por escrito da Up4Pay, não pode distribuir, vender, alugar ou sublicenciar o
+SDK, original ou adaptado, como produto independente, nem apresentar o SDK
+original como obra sua ou uma versão modificada como oficial da Up4Pay.
+Esta licença não concede direitos sobre as marcas da Up4Pay.
+
+Os componentes de terceiros mantêm as respectivas licenças. Esta licença
+não limita direitos que a lei aplicável não permita excluir.

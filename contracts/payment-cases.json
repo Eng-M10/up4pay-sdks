@@ -1,0 +1,11 @@
+[
+  {"response":{"estado":"CONFIRMADO","confirmacao":{"confirmada":false}}, "phase":"MANUAL_REVIEW","status":"pending","due":0},
+  {"response":{"estado":"AMBIGUO","confirmacao":{"verificacao_manual":true,"codigo_operadora":"INS-23"}}, "phase":"MANUAL_REVIEW","status":"pending","due":0},
+  {"response":{"estado":"CONFIRMADO","pede_atencao":true}, "phase":"MANUAL_REVIEW","status":"pending","due":0},
+  {"response":{"estado":"FALHADO","confirmacao":{"confirmada":true}}, "phase":"MANUAL_REVIEW","status":"pending","due":0},
+  {"response":{"estado":"PENDENTE","confirmacao":{"proxima_consulta_em":"2030-01-01T02:00:00.100000+02:00"}}, "phase":"PENDING","status":"pending","due":1893456001},
+  {"response":{"estado":"AMBIGUO","confirmacao":{"proxima_consulta_em":"inválida"}}, "phase":"AMBIGUOUS","status":"pending","due":1700000030},
+  {"response":{"estado":"PENDENTE","confirmacao":{"proxima_consulta_em":"2001-01-01T00:00:00Z"}}, "phase":"PENDING","status":"pending","due":1700000030},
+  {"response":{"estado":"CONFIRMADO","confirmacao":{"confirmada":true}}, "phase":"CONFIRMED","status":"confirmed","due":1700000090},
+  {"response":{"estado":"EXPIRADO","confirmacao":{"confirmada":false}}, "phase":"FAILED","status":"failed","due":0}
+]

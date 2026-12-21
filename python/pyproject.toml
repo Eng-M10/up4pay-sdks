@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "up4pay-client"
+license = "LicenseRef-Up4Pay-Proprietary"
+license-files = ["LICENSE"]
+version = "0.3.3"
+requires-python = ">=3.10"
+dependencies = ["requests>=2.32,<3", "cryptography>=44"]
+readme = "README.md"
+
+[tool.setuptools]
+py-modules = ["up4pay_client", "up4pay_payments", "up4pay_store", "up4pay_migrate", "up4pay_rotate"]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+mysql = ["pymysql>=1.1,<2"]

@@ -1,0 +1,29 @@
+{
+  "name": "@up4pay/node",
+  "license": "SEE LICENSE IN LICENSE",
+  "version": "0.3.3",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./payments": "./payments.js"
+  },
+  "files": [
+    "index.js",
+    "payments.js",
+    "worker.js",
+    "store.js"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "up4pay-reconcile": "./worker.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "optionalDependencies": {
+    "pg": "^8.13.0",
+    "mysql2": "^3.12.0"
+  }
+}

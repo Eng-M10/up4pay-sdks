@@ -1,0 +1,2383 @@
+openapi: 3.0.3
+info:
+  title: Up4Pay API
+  version: 0.1.0
+  description: Agregador de pagamentos multi-tenant da UpDigital.
+paths:
+  /api/audit-logs/:
+    get:
+      operationId: audit_logs_list
+      description: Read-only portal audit trail, tenant-scoped (superuser sees all).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - audit-logs
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/audit-logs/{id}/:
+    get:
+      operationId: audit_logs_retrieve
+      description: Read-only portal audit trail, tenant-scoped (superuser sees all).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this audit log.
+        required: true
+      tags:
+      - audit-logs
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
+  /api/auth/change-password/:
+    post:
+      operationId: auth_change_password_create
+      tags:
+      - auth
+      responses:
+        '200':
+          description: No response body
+  /api/auth/login/start/:
+    post:
+      operationId: auth_login_start_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/login/verify/:
+    post:
+      operationId: auth_login_verify_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      tags:
+      - auth
+      responses:
+        '200':
+          description: No response body
+  /api/auth/password-reset/:
+    post:
+      operationId: auth_password_reset_create
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/senha/codigo/:
+    post:
+      operationId: auth_senha_codigo_create
+      description: |-
+        Pede um código por SMS para definir a senha.
+
+        Serve o primeiro acesso de uma conta que nós criámos e uma senha perdida
+        mais tarde — é o mesmo mecanismo, e por isso não há dois caminhos para
+        manter. Responde sempre o mesmo, haja conta ou não: a alternativa é dar a
+        quem sonda uma lista de números que têm conta, e estes são números de
+        pessoas que mexem em dinheiro.
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/senha/definir/:
+    post:
+      operationId: auth_senha_definir_create
+      description: |-
+        Confirma o código e grava a senha que ele escolheu. Entra de seguida.
+
+        Entrar aqui mesmo é deliberado: ele acabou de provar que tem o telemóvel e
+        acabou de escolher a senha. Obrigá-lo a escrevê-la outra vez no ecrã
+        seguinte não acrescenta segurança nenhuma — acrescenta uma desistência.
+      tags:
+      - auth
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantTokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TenantTokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TenantTokenObtainPair'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantTokenObtainPair'
+          description: ''
+  /api/auth/token/refresh/:
+    post:
+      operationId: auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/casa/esclarecimentos/:
+    get:
+      operationId: casa_esclarecimentos_retrieve
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/esclarecimentos/{tipo}/{referencia}/:
+    get:
+      operationId: casa_esclarecimentos_retrieve_2
+      parameters:
+      - in: path
+        name: referencia
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: tipo
+        schema:
+          type: string
+        required: true
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: casa_esclarecimentos_create
+      parameters:
+      - in: path
+        name: referencia
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: tipo
+        schema:
+          type: string
+        required: true
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/esclarecimentos/{tipo}/{referencia}/consultar/:
+    post:
+      operationId: casa_esclarecimentos_consultar_create
+      parameters:
+      - in: path
+        name: referencia
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: tipo
+        schema:
+          type: string
+        required: true
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/esclarecimentos/evidencias/{id}/decidir/:
+    post:
+      operationId: casa_esclarecimentos_evidencias_decidir_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/esclarecimentos/extractos/:
+    post:
+      operationId: casa_esclarecimentos_extractos_create
+      description: Importa uma exportação normalizada de M-Pesa para análise interna.
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/esclarecimentos/extractos/pdf/:
+    post:
+      operationId: casa_esclarecimentos_extractos_pdf_create
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/esclarecimentos/extractos/pdf/{id}/:
+    get:
+      operationId: casa_esclarecimentos_extractos_pdf_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/tenants/:
+    get:
+      operationId: casa_tenants_retrieve
+      description: A lista dos clientes, e a porta para criar um.
+      summary: Os clientes da casa
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: casa_tenants_create
+      description: 'Cria a organização, os papéis, o perfil financeiro e o utilizador
+        administrador — e manda-lhe um SMS com um código para ele definir a senha
+        dele. **Não abre produção** e não cria chaves: as chaves é ele que as cria
+        no portal.'
+      summary: Criar um cliente
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/tenants/{uuid}/:
+    get:
+      operationId: casa_tenants_retrieve_2
+      description: 'Um cliente: ver e alterar.'
+      summary: Um cliente, por inteiro
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: casa_tenants_partial_update
+      description: O perfil, as regras da carteira e o tarifário. A produção **não**
+        se abre por aqui — tem endpoint próprio, para não passar por descuido num
+        formulário que alguém estava a usar para outra coisa.
+      summary: Alterar um cliente
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/casa/tenants/{uuid}/producao/:
+    post:
+      operationId: casa_tenants_producao_create
+      description: 'Abrir pressupõe contrato assinado e tarifário acordado: a partir
+        daqui ele move dinheiro de terceiros pela nossa conta da operadora. Fecha-se
+        do mesmo sítio; as chaves `live` que ele já criou continuam a existir, e pará-las
+        é revogá-las.'
+      summary: Abrir ou fechar a produção de um cliente
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - casa
+      responses:
+        '200':
+          description: No response body
+  /api/health/:
+    get:
+      operationId: health_retrieve
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/memberships/:
+    get:
+      operationId: memberships_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      tags:
+      - memberships
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMembershipList'
+          description: ''
+    post:
+      operationId: memberships_create
+      tags:
+      - memberships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Membership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Membership'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/memberships/{id}/:
+    get:
+      operationId: memberships_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership.
+        required: true
+      tags:
+      - memberships
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+    put:
+      operationId: memberships_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership.
+        required: true
+      tags:
+      - memberships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Membership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Membership'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+    patch:
+      operationId: memberships_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership.
+        required: true
+      tags:
+      - memberships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMembership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMembership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMembership'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+    delete:
+      operationId: memberships_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership.
+        required: true
+      tags:
+      - memberships
+      responses:
+        '204':
+          description: No response body
+  /api/memberships/{id}/restore/:
+    post:
+      operationId: memberships_restore_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership.
+        required: true
+      tags:
+      - memberships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Membership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Membership'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/memberships/bulk-create/:
+    post:
+      operationId: memberships_bulk_create_create
+      tags:
+      - memberships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Membership'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Membership'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Membership'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+  /api/organizations/:
+    get:
+      operationId: organizations_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      tags:
+      - organizations
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrganizationList'
+          description: ''
+    post:
+      operationId: organizations_create
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Organization'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/organizations/{id}/:
+    get:
+      operationId: organizations_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    put:
+      operationId: organizations_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Organization'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    patch:
+      operationId: organizations_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    delete:
+      operationId: organizations_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      responses:
+        '204':
+          description: No response body
+  /api/organizations/{id}/activate/:
+    post:
+      operationId: organizations_activate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Organization'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/organizations/{id}/deactivate/:
+    post:
+      operationId: organizations_deactivate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Organization'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/organizations/{id}/pdf/:
+    get:
+      operationId: organizations_pdf_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/organizations/{id}/restore/:
+    post:
+      operationId: organizations_restore_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Organization'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/organizations/{id}/summary/:
+    get:
+      operationId: organizations_summary_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this organization.
+        required: true
+      tags:
+      - organizations
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/portal/administracao/contexto/:
+    get:
+      operationId: portal_administracao_contexto_retrieve
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/avisos/:
+    get:
+      operationId: portal_avisos_retrieve
+      summary: Para onde avisamos o cliente
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: portal_avisos_create
+      description: O segredo vem na resposta **uma única vez**. É com ele que se confere
+        a assinatura.
+      summary: Acrescentar um destino
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/avisos/{uuid}/desligar/:
+    post:
+      operationId: portal_avisos_desligar_create
+      summary: Desligar um destino
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/carteira/:
+    get:
+      operationId: portal_carteira_retrieve
+      description: O saldo é a soma do livro de movimentos, não um campo guardado
+        — por isso não pode divergir do extracto. O `retido` inclui créditos dentro
+        do prazo de retenção ou a aguardar liquidação.
+      summary: 'Carteira: saldo total, disponível e retido'
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/chaves/:
+    get:
+      operationId: portal_chaves_retrieve
+      summary: As chaves de API da organização
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: portal_chaves_create
+      description: 'O segredo vem na resposta **uma única vez**. Guarde-o nesse momento:
+        não fica guardado do nosso lado, e não há forma de o recuperar. Se o perder,
+        revogue esta e crie outra.'
+      summary: Criar uma chave
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/chaves/{uuid}/revogar/:
+    post:
+      operationId: portal_chaves_revogar_create
+      summary: Revogar uma chave
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/cobrancas/:
+    get:
+      operationId: portal_cobrancas_retrieve
+      summary: As cobranças da organização, para o portal
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/cobrancas/{referencia}/:
+    get:
+      operationId: portal_cobrancas_retrieve_2
+      summary: Uma cobrança, para o portal
+      parameters:
+      - in: path
+        name: referencia
+        schema:
+          type: string
+        required: true
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/cobrancas/{referencia}/consultar/:
+    post:
+      operationId: portal_cobrancas_consultar_create
+      parameters:
+      - in: path
+        name: referencia
+        schema:
+          type: string
+        required: true
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/cobrancas/por-esclarecer/:
+    get:
+      operationId: portal_cobrancas_por_esclarecer_retrieve
+      description: 'Ordenadas da mais antiga para a mais recente, e não ao contrário:
+        a que está há mais tempo por esclarecer é a que tem o cliente debitado há
+        mais tempo sem produto.'
+      summary: As que ficaram sem resposta da operadora
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/definicoes/:
+    get:
+      operationId: portal_definicoes_retrieve
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: portal_definicoes_partial_update
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/entregas/:
+    get:
+      operationId: portal_entregas_retrieve
+      summary: O que se tentou entregar, e como correu
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/entregas/{uuid}/reenviar/:
+    post:
+      operationId: portal_entregas_reenviar_create
+      description: Põe a entrega de novo na fila. Não envia já — quem envia é o trabalhador,
+        que corre de minuto a minuto. O identificador da entrega é o mesmo, para o
+        seu sistema saber que é a repetição de uma que já viu e não um desfecho novo.
+      summary: Voltar a tentar uma entrega
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/extracto/:
+    get:
+      operationId: portal_extracto_retrieve
+      description: Agrupado por mês e por canal. Os valores vêm das linhas gravadas
+        no momento de cada cobrança — não se recalculam, por isso o extracto de Março
+        dá o mesmo valor em Dezembro.
+      summary: 'Extracto: o que se cobrou, o que ficou connosco, o que se deve'
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/levantamentos/:
+    get:
+      operationId: portal_levantamentos_retrieve
+      description: Listar e pedir levantamentos.
+      summary: Os levantamentos desta conta
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: portal_levantamentos_create
+      description: 'O saldo é debitado no momento do pedido, e não quando o dinheiro
+        sai: senão dois pedidos ao mesmo tempo gastavam o mesmo saldo. Abaixo do limite
+        automático da conta, sai logo; acima, fica à espera de aprovação nossa.'
+      summary: Pedir um levantamento
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/levantamentos/{uuid}/decidir/:
+    post:
+      operationId: portal_levantamentos_decidir_create
+      description: |-
+        Aprovar ou recusar. É NOSSO, não do cliente.
+
+        `is_staff` e não uma capacidade do tenant: as capacidades vivem dentro de
+        uma organização, e aprovar um levantamento é precisamente a decisão que não
+        pode pertencer a quem o pediu.
+      summary: Aprovar ou recusar um levantamento (só a casa)
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/notificacoes/desactivar/:
+    post:
+      operationId: portal_notificacoes_desactivar_create
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/notificacoes/dispositivo/:
+    post:
+      operationId: portal_notificacoes_dispositivo_create
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/notificacoes/testar/:
+    post:
+      operationId: portal_notificacoes_testar_create
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/organizacao/:
+    post:
+      operationId: portal_organizacao_create
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/papeis/:
+    get:
+      operationId: portal_papeis_retrieve
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: portal_papeis_create
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/papeis/{uuid}/:
+    patch:
+      operationId: portal_papeis_partial_update
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/perfil/:
+    get:
+      operationId: portal_perfil_retrieve
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: portal_perfil_partial_update
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/relatorios/:
+    get:
+      operationId: portal_relatorios_retrieve
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/resumo/:
+    get:
+      operationId: portal_resumo_retrieve
+      summary: Os números do painel
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/solicitar/:
+    get:
+      operationId: portal_solicitar_retrieve
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: portal_solicitar_create
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/utilizadores/:
+    get:
+      operationId: portal_utilizadores_retrieve
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: portal_utilizadores_create
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/portal/utilizadores/{uuid}/:
+    patch:
+      operationId: portal_utilizadores_partial_update
+      parameters:
+      - in: path
+        name: uuid
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - portal
+      responses:
+        '200':
+          description: No response body
+  /api/publico/contacto/:
+    post:
+      operationId: publico_contacto_create
+      description: |-
+        «Falar connosco» — o que era um `mailto:` que não fazia nada.
+
+        Num computador sem cliente de email configurado, um `mailto:` é um botão
+        morto: o visitante não percebe que falhou, percebe que o site está partido.
+        Aqui o pedido fica gravado do nosso lado, e aparece no back-office.
+
+        Quem chega por aqui quer **produção** — o sandbox abre-se sozinho na página
+        ao lado, sem falar com ninguém. Por isso estes pedidos valem dinheiro.
+      summary: Pedir que falemos consigo
+      tags:
+      - publico
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/publico/notificacoes/configuracao/:
+    get:
+      operationId: publico_notificacoes_configuracao_retrieve
+      tags:
+      - publico
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/publico/registo/:
+    post:
+      operationId: publico_registo_create
+      description: 'Manda um código por SMS. Não cria conta nenhuma: a conta nasce
+        no passo seguinte, quando o número estiver confirmado.'
+      summary: Começar a inscrição (sandbox)
+      tags:
+      - publico
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/publico/registo/confirmar/:
+    post:
+      operationId: publico_registo_confirmar_create
+      description: Devolve a sessão e o segredo da primeira chave de sandbox. **O
+        segredo aparece uma única vez** — se o perder, cria outra chave no portal.
+        Por SMS nunca vai.
+      summary: Confirmar a inscrição e receber a chave de teste
+      tags:
+      - publico
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/roles/:
+    get:
+      operationId: roles_list
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      tags:
+      - roles
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRoleList'
+          description: ''
+    post:
+      operationId: roles_create
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Role'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Role'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Role'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+  /api/roles/{id}/:
+    get:
+      operationId: roles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this role.
+        required: true
+      tags:
+      - roles
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+    put:
+      operationId: roles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this role.
+        required: true
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Role'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Role'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Role'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+    patch:
+      operationId: roles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this role.
+        required: true
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRole'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRole'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRole'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+    delete:
+      operationId: roles_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this role.
+        required: true
+      tags:
+      - roles
+      responses:
+        '204':
+          description: No response body
+  /api/roles/{id}/restore/:
+    post:
+      operationId: roles_restore_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this role.
+        required: true
+      tags:
+      - roles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Role'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Role'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Role'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Role'
+          description: ''
+  /api/v1/cobrancas/:
+    get:
+      operationId: v1_cobrancas_list
+      summary: As suas cobranças
+      parameters:
+      - in: query
+        name: desde
+        schema:
+          type: string
+        description: Data ISO, inclusive.
+      - in: query
+        name: estado
+        schema:
+          type: string
+        description: Filtrar por estado.
+      - in: query
+        name: limite
+        schema:
+          type: integer
+        description: 'Máximo 200 (omissão: 50).'
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cobranca'
+          description: ''
+    post:
+      operationId: v1_cobrancas_create
+      description: |-
+        Pede dinheiro a um número. O canal (M-Pesa, e-Mola, mKesh) é deduzido do prefixo — não precisa de o indicar.
+
+        A `idempotency_key` é sua e obrigatória: repetir o pedido com a mesma chave devolve a mesma cobrança, sem cobrar outra vez. Use-a sempre que repetir por timeout.
+      summary: Cobrar
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarCobranca'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CriarCobranca'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CriarCobranca'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cobranca'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cobranca'
+          description: ''
+  /api/v1/cobrancas/{referencia}/:
+    get:
+      operationId: v1_cobrancas_retrieve
+      description: |-
+        Devolve o que sabemos. Se a cobrança ainda estiver por fechar, perguntamos à operadora antes de responder — por isso esta chamada pode demorar alguns segundos.
+
+        Atenção ao estado `AMBIGUO`: quer dizer que **pode** ter havido débito. Não entregue o produto nem devolva dinheiro; volte a consultar.
+      summary: Estado de uma cobrança
+      parameters:
+      - in: path
+        name: referencia
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._-]+$
+        required: true
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CobrancaDetalhe'
+          description: ''
+  /api/v1/cobrancas/por-esclarecer/:
+    get:
+      operationId: v1_cobrancas_por_esclarecer_list
+      description: 'As que ficaram sem resposta da operadora e **podem** ter sido
+        debitadas. São as que custam dinheiro quando ninguém olha: no BuzUp, duas
+        destas ficaram 14 e 17 dias por descobrir, com 4 950 MZN de passageiros já
+        debitados.'
+      summary: Cobranças por esclarecer
+      tags:
+      - v1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cobranca'
+          description: ''
+  /api/v1/metodos/:
+    get:
+      operationId: v1_metodos_retrieve
+      description: Cada método traz código, nome, operadora, prefixos, se está activo,
+        e o logotipo quando existir. O `codigo` é o que se pode enviar como `canal`
+        numa cobrança — e, se contradisser o prefixo do número, a cobrança é recusada
+        em vez de ir para a carteira errada.
+      summary: As carteiras e meios de pagamento disponíveis
+      tags:
+      - v1
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    ActionEnum:
+      enum:
+      - CREATE
+      - UPDATE
+      - DELETE
+      - RESTORE
+      - LOGIN
+      - LOGIN_FAILED
+      - PASSWORD_RESET
+      - OTHER
+      type: string
+      description: |-
+        * `CREATE` - Create
+        * `UPDATE` - Update
+        * `DELETE` - Delete
+        * `RESTORE` - Restore
+        * `LOGIN` - Login
+        * `LOGIN_FAILED` - Login failed
+        * `PASSWORD_RESET` - Password reset
+        * `OTHER` - Other
+    AmbienteEnum:
+      enum:
+      - SANDBOX
+      - PRODUCAO
+      type: string
+      description: |-
+        * `SANDBOX` - Sandbox
+        * `PRODUCAO` - Produção
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        organization:
+          type: integer
+          readOnly: true
+          nullable: true
+        organization_name:
+          type: string
+          readOnly: true
+          default: ''
+        actor:
+          type: integer
+          readOnly: true
+          nullable: true
+        actor_label:
+          type: string
+          readOnly: true
+        actor_name:
+          type: string
+          readOnly: true
+        action:
+          allOf:
+          - $ref: '#/components/schemas/ActionEnum'
+          readOnly: true
+        object_type:
+          type: string
+          readOnly: true
+        object_id:
+          type: string
+          readOnly: true
+        object_label:
+          type: string
+          readOnly: true
+        changes:
+          readOnly: true
+        method:
+          type: string
+          readOnly: true
+        path:
+          type: string
+          readOnly: true
+        ip_address:
+          type: string
+          readOnly: true
+        user_agent:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor
+      - actor_label
+      - actor_name
+      - changes
+      - created_at
+      - id
+      - ip_address
+      - method
+      - object_id
+      - object_label
+      - object_type
+      - organization
+      - organization_name
+      - path
+      - user_agent
+    BlankEnum:
+      enum:
+      - ''
+    CanalEnum:
+      enum:
+      - MPESA
+      - EMOLA
+      - MKESH
+      - CARTAO
+      type: string
+      description: |-
+        * `MPESA` - M-Pesa
+        * `EMOLA` - e-Mola
+        * `MKESH` - mKesh
+        * `CARTAO` - Cartão
+    Cobranca:
+      type: object
+      description: O que se devolve. Esta forma é um contrato — mudá-la parte clientes.
+      properties:
+        referencia:
+          type: string
+          readOnly: true
+        referencia_do_cliente:
+          type: string
+          readOnly: true
+        estado:
+          allOf:
+          - $ref: '#/components/schemas/EstadoEnum'
+          readOnly: true
+        estado_texto:
+          type: string
+          readOnly: true
+        canal:
+          allOf:
+          - $ref: '#/components/schemas/CanalEnum'
+          readOnly: true
+        canal_texto:
+          type: string
+          readOnly: true
+        msisdn:
+          type: string
+          readOnly: true
+          description: Nove dígitos, sem indicativo.
+        valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        moeda:
+          type: string
+          readOnly: true
+        comissao_valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        liquido:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        descricao:
+          type: string
+          readOnly: true
+        referencia_do_provedor:
+          type: string
+          readOnly: true
+        chave:
+          type: string
+          readOnly: true
+          default: ''
+        chave_descricao:
+          type: string
+          readOnly: true
+          default: ''
+        pede_atencao:
+          type: boolean
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        confirmado_em:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - canal
+      - canal_texto
+      - chave
+      - chave_descricao
+      - comissao_valor
+      - confirmado_em
+      - created_at
+      - descricao
+      - estado
+      - estado_texto
+      - liquido
+      - metadata
+      - moeda
+      - msisdn
+      - pede_atencao
+      - referencia
+      - referencia_do_cliente
+      - referencia_do_provedor
+      - valor
+    CobrancaDetalhe:
+      type: object
+      description: O que se devolve. Esta forma é um contrato — mudá-la parte clientes.
+      properties:
+        referencia:
+          type: string
+          readOnly: true
+        referencia_do_cliente:
+          type: string
+          readOnly: true
+        estado:
+          allOf:
+          - $ref: '#/components/schemas/EstadoEnum'
+          readOnly: true
+        estado_texto:
+          type: string
+          readOnly: true
+        canal:
+          allOf:
+          - $ref: '#/components/schemas/CanalEnum'
+          readOnly: true
+        canal_texto:
+          type: string
+          readOnly: true
+        msisdn:
+          type: string
+          readOnly: true
+          description: Nove dígitos, sem indicativo.
+        valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        moeda:
+          type: string
+          readOnly: true
+        comissao_valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        liquido:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        descricao:
+          type: string
+          readOnly: true
+        referencia_do_provedor:
+          type: string
+          readOnly: true
+        chave:
+          type: string
+          readOnly: true
+          default: ''
+        chave_descricao:
+          type: string
+          readOnly: true
+          default: ''
+        pede_atencao:
+          type: boolean
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        confirmado_em:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        ambiente:
+          allOf:
+          - $ref: '#/components/schemas/AmbienteEnum'
+          readOnly: true
+        confirmacao:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+      required:
+      - ambiente
+      - canal
+      - canal_texto
+      - chave
+      - chave_descricao
+      - comissao_valor
+      - confirmacao
+      - confirmado_em
+      - created_at
+      - descricao
+      - estado
+      - estado_texto
+      - liquido
+      - metadata
+      - moeda
+      - msisdn
+      - pede_atencao
+      - referencia
+      - referencia_do_cliente
+      - referencia_do_provedor
+      - valor
+    CriarCobranca:
+      type: object
+      description: |-
+        O pedido de cobrança.
+
+        O canal é **opcional**, e isso é a coisa mais importante desta classe.
+
+        Quem integra pode mostrar as carteiras ao comprador (ver
+        `GET /api/v1/metodos/`) e dizer-nos qual foi escolhida. Mas não é obrigado:
+        dá o número e nós sabemos. E quando diz, nós confirmamos contra o prefixo,
+        porque em Moçambique a carteira não é uma escolha — é uma consequência do
+        número. Um 86 é Movitel e não paga por M-Pesa por mais vezes que o
+        escolham numa lista. Nessa contradição recusamos o pedido em vez de cobrar
+        no sítio errado: um erro a explicar é mais barato do que um débito na
+        carteira errada.
+      properties:
+        canal:
+          description: |-
+            Opcional. A carteira que o comprador escolheu. Se não vier, deduzimos do prefixo do número. Se vier e não corresponder ao número, recusamos — ver GET /api/v1/metodos/.
+
+            * `MPESA` - M-Pesa
+            * `EMOLA` - e-Mola
+            * `MKESH` - mKesh
+            * `CARTAO` - Cartão
+          oneOf:
+          - $ref: '#/components/schemas/CanalEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        msisdn:
+          type: string
+          description: Número de quem paga. Com ou sem 258, tanto faz.
+          maxLength: 20
+        valor:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        idempotency_key:
+          type: string
+          description: A sua chave para esta cobrança. Repetir o pedido com a mesma
+            chave devolve a mesma cobrança, sem cobrar outra vez.
+          maxLength: 128
+        referencia:
+          type: string
+          description: A sua referência, para reconciliar do seu lado.
+          maxLength: 80
+        descricao:
+          type: string
+          maxLength: 160
+        metadata:
+          type: object
+          additionalProperties: {}
+      required:
+      - idempotency_key
+      - msisdn
+      - valor
+    EstadoEnum:
+      enum:
+      - CRIADO
+      - PENDENTE
+      - CONFIRMADO
+      - FALHADO
+      - AMBIGUO
+      - EXPIRADO
+      - REVERTIDO
+      type: string
+      description: |-
+        * `CRIADO` - Criado
+        * `PENDENTE` - À espera do cliente
+        * `CONFIRMADO` - Confirmado
+        * `FALHADO` - Falhado
+        * `AMBIGUO` - Por esclarecer
+        * `EXPIRADO` - Expirado
+        * `REVERTIDO` - Revertido
+    Membership:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: integer
+        username:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        organization:
+          type: integer
+        role:
+          type: integer
+        is_active:
+          type: boolean
+        is_default:
+          type: boolean
+          readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - deleted_at
+      - email
+      - id
+      - is_default
+      - role
+      - updated_at
+      - user
+      - username
+      - uuid
+    Organization:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 160
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        logo:
+          type: string
+          format: uri
+        logo_url:
+          type: string
+          readOnly: true
+        timezone:
+          type: string
+          maxLength: 64
+        currency:
+          type: string
+          maxLength: 3
+        is_active:
+          type: boolean
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - deleted_at
+      - id
+      - logo_url
+      - name
+      - updated_at
+      - uuid
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedMembershipList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Membership'
+    PaginatedOrganizationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Organization'
+    PaginatedRoleList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+    PatchedMembership:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: integer
+        username:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        organization:
+          type: integer
+        role:
+          type: integer
+        is_active:
+          type: boolean
+        is_default:
+          type: boolean
+          readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedOrganization:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 160
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        logo:
+          type: string
+          format: uri
+        logo_url:
+          type: string
+          readOnly: true
+        timezone:
+          type: string
+          maxLength: 64
+        currency:
+          type: string
+          maxLength: 3
+        is_active:
+          type: boolean
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PatchedRole:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        organization:
+          type: integer
+        name:
+          type: string
+          maxLength: 120
+        code:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionsEnum'
+        is_system:
+          type: boolean
+          readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    PermissionsEnum:
+      enum:
+      - payments.create
+      - payments.read
+      - reports.read
+      - finance.read
+      - finance.manage
+      - settings.manage
+      - users.read
+      - users.manage
+      - roles.manage
+      - audit.read
+      type: string
+      description: |-
+        * `payments.create` - payments.create
+        * `payments.read` - payments.read
+        * `reports.read` - reports.read
+        * `finance.read` - finance.read
+        * `finance.manage` - finance.manage
+        * `settings.manage` - settings.manage
+        * `users.read` - users.read
+        * `users.manage` - users.manage
+        * `roles.manage` - roles.manage
+        * `audit.read` - audit.read
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        uuid:
+          type: string
+          format: uuid
+          readOnly: true
+        organization:
+          type: integer
+        name:
+          type: string
+          maxLength: 120
+        code:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionsEnum'
+        is_system:
+          type: boolean
+          readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - deleted_at
+      - id
+      - is_system
+      - name
+      - permissions
+      - updated_at
+      - uuid
+    TenantTokenObtainPair:
+      type: object
+      properties:
+        identifier:
+          type: string
+        organization_slug:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - identifier
+      - password
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh

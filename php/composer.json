@@ -1,0 +1,9 @@
+{
+  "name": "up4pay/php",
+  "license": "proprietary",
+  "support": {"source": "https://github.com/Eng-M10/up4pay-sdk-php"},
+  "description": "Cliente HTTP para a API Up4Pay v1",
+  "require": {"php": "^8.1", "ext-pdo": "*", "ext-openssl": "*", "ext-curl": "*", "ext-mbstring": "*"},
+  "bin": ["worker.php"],
+  "autoload": {"psr-4": {"Up4Pay\\": "src/"}}
+}

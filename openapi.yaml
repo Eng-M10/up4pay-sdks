@@ -1,0 +1,636 @@
+openapi: 3.0.3
+info:
+  title: Up4Pay • SDKs de pagamentos
+  version: 0.1.0
+  description: Perfil JSON para clientes de servidor. Use a credencial do ambiente sem o prefixo Bearer
+    ao configurar o cliente gerado. Mantenha os segredos no servidor. Os erros são orientações de integração
+    e o seu formato pode variar. HTTP 200 ou 201 não confirma débito. Verifique estado, referência, valor
+    e moeda. Guarde a chave antes do envio. Em caso de timeout, preserve os dados e a chave original.
+    Não siga redireccionamentos nem repita cobranças automaticamente.
+  x-sdk-profile: 1.1.0
+externalDocs:
+  url: https://up4pay-test.updigital.co.mz/api/schema/
+servers:
+- url: https://up4pay-test.updigital.co.mz
+  description: Sandbox
+security:
+- Up4PayBearer: []
+tags:
+- name: Charges
+  description: Cobranças e reconciliação
+- name: Methods
+  description: Meios de pagamento disponíveis
+paths:
+  /api/v1/cobrancas/:
+    get:
+      operationId: listCharges
+      summary: Listar cobranças
+      parameters:
+      - in: query
+        name: desde
+        schema:
+          type: string
+        description: Data ISO, inclusive.
+      - in: query
+        name: estado
+        schema:
+          $ref: '#/components/schemas/EstadoEnum'
+        description: Filtrar por estado.
+      - in: query
+        name: limite
+        schema:
+          type: integer
+          default: 50
+          maximum: 200
+        description: 'Máximo 200 (omissão: 50).'
+      tags:
+      - Charges
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChargePage'
+          description: Listar cobranças — resposta do provedor.
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '502':
+          $ref: '#/components/responses/Error502'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+    post:
+      operationId: createCharge
+      description: 'Pede dinheiro a um número. O canal (M-Pesa, e-Mola, mKesh) é deduzido do prefixo —
+        não precisa de o indicar.
+
+
+        A `idempotency_key` é sua e obrigatória: repetir o pedido com a mesma chave devolve a mesma cobrança,
+        sem cobrar outra vez. Use-a sempre que repetir por timeout.'
+      summary: Criar uma cobrança
+      tags:
+      - Charges
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarCobranca'
+            example:
+              msisdn: '840000001'
+              valor: '500.00'
+              idempotency_key: pedido-42-tentativa-1
+              referencia: pedido-42
+              descricao: Pagamento do pedido 42
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cobranca'
+          description: Cobrança criada. A confirmação pode ser assíncrona.
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cobranca'
+          description: Cobrança existente para a mesma chave de idempotência.
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '502':
+          $ref: '#/components/responses/Error502'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+  /api/v1/cobrancas/{referencia}/:
+    get:
+      operationId: getCharge
+      description: 'Devolve o que sabemos. Se a cobrança ainda estiver por fechar, perguntamos à operadora
+        antes de responder — por isso esta chamada pode demorar alguns segundos.
+
+
+        Atenção ao estado `AMBIGUO`: quer dizer que **pode** ter havido débito. Não entregue o produto
+        nem devolva dinheiro; volte a consultar.'
+      summary: Consultar a referência devolvida pela Up4Pay
+      parameters:
+      - in: path
+        name: referencia
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._-]+$
+        required: true
+        description: Use referencia da resposta, não referencia_do_cliente ou referencia_do_provedor.
+      tags:
+      - Charges
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CobrancaDetalhe'
+          description: Consultar a referência devolvida pela Up4Pay — resposta do provedor.
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '502':
+          $ref: '#/components/responses/Error502'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+  /api/v1/cobrancas/por-esclarecer/:
+    get:
+      operationId: listUnresolvedCharges
+      description: Pode ter ocorrido débito. Consulte cada referência antes de iniciar outra tentativa.
+      summary: Listar cobranças por esclarecer
+      tags:
+      - Charges
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChargePage'
+          description: Listar cobranças por esclarecer — resposta do provedor.
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '502':
+          $ref: '#/components/responses/Error502'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+  /api/v1/metodos/:
+    get:
+      operationId: listMethods
+      description: Cada método traz código, nome, operadora, prefixos, se está activo, e o logotipo quando
+        existir. O `codigo` é o que se pode enviar como `canal` numa cobrança — e, se contradisser o prefixo
+        do número, a cobrança é recusada em vez de ir para a carteira errada.
+      summary: Listar meios de pagamento
+      tags:
+      - Methods
+      responses:
+        '200':
+          description: Listar meios de pagamento — resposta do provedor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentMethods'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '502':
+          $ref: '#/components/responses/Error502'
+        '503':
+          $ref: '#/components/responses/Error503'
+        '504':
+          $ref: '#/components/responses/Error504'
+components:
+  securitySchemes:
+    Up4PayBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: chave_publica:segredo
+      description: Credencial privada da API Up4Pay. O JWT do portal não é válido aqui.
+  schemas:
+    CriarCobranca:
+      type: object
+      description: Cobrança de carteira móvel. Omita canal para o provedor deduzir a carteira.
+      properties:
+        canal:
+          $ref: '#/components/schemas/CanalEnum'
+        msisdn:
+          type: string
+          description: Número de quem paga. Com ou sem 258, tanto faz.
+          maxLength: 20
+          minLength: 1
+          example: '840000001'
+        valor:
+          type: string
+          pattern: ^(?:[1-9][0-9]{0,9}(?:\.[0-9]{1,2})?|0\.(?:[1-9][0-9]?|0[1-9]))$
+          description: Montante positivo em MZN. Envie texto decimal sem arredondar ou converter em float.
+          example: '500.00'
+        idempotency_key:
+          type: string
+          description: A sua chave para esta cobrança. Repetir o pedido com a mesma chave devolve a mesma
+            cobrança, sem cobrar outra vez.
+          maxLength: 128
+          minLength: 1
+          pattern: \S
+        referencia:
+          type: string
+          description: A sua referência, para reconciliar do seu lado.
+          maxLength: 80
+        descricao:
+          type: string
+          maxLength: 160
+        metadata:
+          type: object
+          additionalProperties: {}
+      required:
+      - idempotency_key
+      - msisdn
+      - valor
+    Cobranca:
+      type: object
+      description: O que se devolve. Esta forma é um contrato — mudá-la parte clientes.
+      properties:
+        referencia:
+          type: string
+          readOnly: true
+          description: Referência Up4Pay para getCharge. Guarde-a junto à chave de idempotência.
+        referencia_do_cliente:
+          type: string
+          readOnly: true
+        estado:
+          $ref: '#/components/schemas/EstadoEnum'
+        estado_texto:
+          type: string
+          readOnly: true
+        canal:
+          $ref: '#/components/schemas/CanalEnum'
+        canal_texto:
+          type: string
+          readOnly: true
+        msisdn:
+          type: string
+          readOnly: true
+          description: Nove dígitos, sem indicativo.
+        valor:
+          type: string
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Decimal em texto. Preserve a precisão.
+        moeda:
+          type: string
+          readOnly: true
+        comissao_valor:
+          type: string
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Decimal em texto. Preserve a precisão.
+        liquido:
+          type: string
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Decimal em texto. Preserve a precisão.
+        descricao:
+          type: string
+          readOnly: true
+        referencia_do_provedor:
+          type: string
+          readOnly: true
+        chave:
+          type: string
+          readOnly: true
+          default: ''
+        chave_descricao:
+          type: string
+          readOnly: true
+          default: ''
+        pede_atencao:
+          type: boolean
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        confirmado_em:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - canal
+      - canal_texto
+      - chave
+      - chave_descricao
+      - comissao_valor
+      - confirmado_em
+      - created_at
+      - descricao
+      - estado
+      - estado_texto
+      - liquido
+      - metadata
+      - moeda
+      - msisdn
+      - pede_atencao
+      - referencia
+      - referencia_do_cliente
+      - referencia_do_provedor
+      - valor
+    CobrancaDetalhe:
+      type: object
+      description: O que se devolve. Esta forma é um contrato — mudá-la parte clientes.
+      properties:
+        referencia:
+          type: string
+          readOnly: true
+          description: Referência Up4Pay para getCharge. Guarde-a junto à chave de idempotência.
+        referencia_do_cliente:
+          type: string
+          readOnly: true
+        estado:
+          $ref: '#/components/schemas/EstadoEnum'
+        estado_texto:
+          type: string
+          readOnly: true
+        canal:
+          $ref: '#/components/schemas/CanalEnum'
+        canal_texto:
+          type: string
+          readOnly: true
+        msisdn:
+          type: string
+          readOnly: true
+          description: Nove dígitos, sem indicativo.
+        valor:
+          type: string
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Decimal em texto. Preserve a precisão.
+        moeda:
+          type: string
+          readOnly: true
+        comissao_valor:
+          type: string
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Decimal em texto. Preserve a precisão.
+        liquido:
+          type: string
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Decimal em texto. Preserve a precisão.
+        descricao:
+          type: string
+          readOnly: true
+        referencia_do_provedor:
+          type: string
+          readOnly: true
+        chave:
+          type: string
+          readOnly: true
+          default: ''
+        chave_descricao:
+          type: string
+          readOnly: true
+          default: ''
+        pede_atencao:
+          type: boolean
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        confirmado_em:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        ambiente:
+          $ref: '#/components/schemas/AmbienteEnum'
+        confirmacao:
+          $ref: '#/components/schemas/Confirmacao'
+      required:
+      - ambiente
+      - canal
+      - canal_texto
+      - chave
+      - chave_descricao
+      - comissao_valor
+      - confirmacao
+      - confirmado_em
+      - created_at
+      - descricao
+      - estado
+      - estado_texto
+      - liquido
+      - metadata
+      - moeda
+      - msisdn
+      - pede_atencao
+      - referencia
+      - referencia_do_cliente
+      - referencia_do_provedor
+      - valor
+    EstadoEnum:
+      enum:
+      - CRIADO
+      - PENDENTE
+      - CONFIRMADO
+      - FALHADO
+      - AMBIGUO
+      - EXPIRADO
+      - REVERTIDO
+      type: string
+      description: '* `CRIADO` - Criado
+
+        * `PENDENTE` - À espera do cliente
+
+        * `CONFIRMADO` - Confirmado
+
+        * `FALHADO` - Falhado
+
+        * `AMBIGUO` - Por esclarecer
+
+        * `EXPIRADO` - Expirado
+
+        * `REVERTIDO` - Revertido'
+      x-sdk-status:
+        CRIADO: pending
+        PENDENTE: pending
+        AMBIGUO: pending
+        CONFIRMADO: confirmed
+        FALHADO: failed
+        EXPIRADO: failed
+        REVERTIDO: reversed
+    CanalEnum:
+      enum:
+      - MPESA
+      - EMOLA
+      - MKESH
+      - CARTAO
+      type: string
+      description: '* `MPESA` - M-Pesa
+
+        * `EMOLA` - e-Mola
+
+        * `MKESH` - mKesh
+
+        * `CARTAO` - Cartão'
+    AmbienteEnum:
+      enum:
+      - SANDBOX
+      - PRODUCAO
+      type: string
+      description: '* `SANDBOX` - Sandbox
+
+        * `PRODUCAO` - Produção'
+    Up4PayErrorBody:
+      type: object
+      additionalProperties: true
+      description: Objecto de erro aberto. Preserve o código HTTP mesmo sem JSON válido.
+    PaymentMethods:
+      type: object
+      required:
+      - metodos
+      description: Envelope observado pelo SDK Django. Os atributos de cada método podem variar.
+      properties:
+        metodos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentMethod'
+      additionalProperties: true
+    PaymentMethod:
+      type: object
+      properties:
+        codigo:
+          type: string
+          example: MPESA
+      additionalProperties: true
+    Confirmacao:
+      type: object
+      properties:
+        confirmada:
+          type: boolean
+        motivo:
+          type: string
+        codigo_operadora:
+          type: string
+          nullable: true
+        http_status:
+          type: integer
+          nullable: true
+        ultima_consulta_em:
+          type: string
+          format: date-time
+          nullable: true
+        proxima_consulta_em:
+          type: string
+          format: date-time
+          nullable: true
+        verificacao_manual:
+          type: boolean
+    ChargePage:
+      type: object
+      required:
+      - total
+      - resultados
+      properties:
+        total:
+          type: integer
+        resultados:
+          type: array
+          items:
+            $ref: '#/components/schemas/Cobranca'
+  responses:
+    Error400:
+      description: Pedido inválido. Verifique os campos e a resposta antes de decidir se houve recusa.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error401:
+      description: Verifique as credenciais e o ambiente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error403:
+      description: Verifique as permissões da credencial.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error404:
+      description: Recurso não encontrado. Verifique a referência e o ambiente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error409:
+      description: Conflito. Confira a chave e os dados da tentativa original.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error429:
+      description: Limite de pedidos. Respeite Retry-After quando fornecido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error500:
+      description: Erro interno. Preserve a tentativa e reconcilie antes de repetir.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error502:
+      description: Resposta inválida do serviço a montante. O débito é incerto.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error503:
+      description: Serviço indisponível. Reconcilie a tentativa.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
+    Error504:
+      description: Tempo de espera excedido. O débito é incerto.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Up4PayErrorBody'
